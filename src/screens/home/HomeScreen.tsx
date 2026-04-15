@@ -1,7 +1,7 @@
-import React, { useRef } from 'react';
-import { streamBailian } from '../services/bailian';
+import React, { useRef, useState } from 'react';
+import { streamBailian } from '../../services/bailian';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import {
-  StyleSheet,
   Text,
   View,
   Platform,
@@ -12,9 +12,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { useState } from 'react';
-import MessageBubble from './components/messageBubble';
-
+import MessageBubble from '../components/messageBubble';
+import styles from './style';
 const HomeScreen = () => {
   // 1. 明确告诉 TypeScript 这个数组里装的是什么类型的数据
   const [messages, setMessages] = useState<
@@ -78,6 +77,8 @@ const HomeScreen = () => {
       );
     }
   };
+  // 图片解析回答
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* 顶部导航栏 */}
@@ -119,7 +120,9 @@ const HomeScreen = () => {
         {/* 底部输入框 */}
         <View style={styles.inputContainer}>
           {/* 菜单操作栏 */}
-          <View></View>
+          <View style={styles.handleBox}>
+            <Icon name="image" size={30} color="#333" />
+          </View>
           <TextInput
             style={styles.keyInput}
             placeholder="问点什么吧～"
@@ -133,7 +136,6 @@ const HomeScreen = () => {
             <TouchableOpacity
               style={styles.sendButton}
               onPress={() => {
-                console.log('--- 按钮被点击了，准备发消息 ---');
                 handleSend();
               }}
             >
@@ -145,77 +147,5 @@ const HomeScreen = () => {
     </SafeAreaView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f8f9fa', // 确保底部也是这个颜色
-  },
-  text: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  header: {
-    padding: 5,
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#fff',
-    // 移除绝对定位，让它自然在顶部
-  },
-  heaserName: {
-    fontSize: 14,
-    color: '#333',
-    textAlign: 'center',
-  },
-  explane: {
-    fontSize: 10,
-    color: '#ccc',
-  },
-  chatContent: {
-    paddingHorizontal: 12,
-    paddingVertical: 16,
-    paddingBottom: 20,
-  },
-  chatList: {
-    flex: 1,
-    backgroundColor: '#f8f9fa',
-  },
-  empty: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 100,
-  },
-  emptyText: {
-    color: '#999',
-    fontSize: 16,
-  },
-  inputContainer: {
-    backgroundColor: '#f8f9fa',
-    // 加上底部的安全距离
-    paddingBottom: Platform.OS === 'ios' ? 20 : 25,
-  },
-  keyInput: {
-    margin: 10,
-    backgroundColor: '#fff',
-    elevation: 3, // Android 阴影
-    shadowColor: '#000', // iOS 阴影
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    borderRadius: 10, // 圆角大一点好看些
-    paddingHorizontal: 15,
-    paddingVertical: Platform.OS === 'ios' ? 12 : 8,
-    minHeight: 50,
-  },
-  sendButton: {
-    position: 'absolute',
-    right: 10,
-    top: 10,
-  },
-});
 
 export default HomeScreen;

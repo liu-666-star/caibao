@@ -13,7 +13,7 @@ import {
   DefaultTheme,
   DarkTheme,
 } from '@react-navigation/native';
-import HomeScreen from './src/screens/HomeScreen';
+import HomeScreen from './src/screens/home/HomeScreen';
 // import AppNavigator from './src/navigation/AppNavigator';
 
 function App() {
