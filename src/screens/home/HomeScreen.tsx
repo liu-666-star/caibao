@@ -15,7 +15,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import MessageBubble from '../components/messageBubble';
 import styles from './style';
 const HomeScreen = () => {
-  // 1. 明确告诉 TypeScript 这个数组里装的是什么类型的数据
   const [messages, setMessages] = useState<
     { id: string; text: string; isUser: boolean }[]
   >([]);
