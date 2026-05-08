@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Dimensions,
   Animated,
+  ViewStyle,
 } from 'react-native';
 import styles from './style';
 interface PopupProps {
@@ -20,7 +21,7 @@ interface PopupProps {
   duration?: number;
   width?: number | string;
   height?: number | string;
-  style?: any;
+  style?: ViewStyle;
 }
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 export const Popupcom: React.FC<PopupProps> = ({
@@ -39,16 +40,106 @@ export const Popupcom: React.FC<PopupProps> = ({
 }) => {
   const [show, setShow] = React.useState(visible);
   const opacity = React.useRef(new Animated.Value(0)).current;
+  const backdropAnim = React.useRef(new Animated.Value(0)).current;
   const translateY = React.useRef(new Animated.Value(0)).current;
   const translateX = React.useRef(new Animated.Value(0)).current;
+
+  // 计算初始动画值
+  const getInitialTransform = React.useCallback(() => {
+    switch (position) {
+      case 'bottom':
+        return { y: screenHeight, x: 0 };
+      case 'top':
+        return { y: -screenHeight, x: 0 };
+      case 'left':
+        return { y: 0, x: -screenWidth };
+      case 'right':
+        return { y: 0, x: screenWidth };
+      default:
+        return { y: 50, x: 0 };
+    }
+  }, [position]);
+
+  // 动画逻辑
+  useEffect(() => {
+    if (visible) {
+      setShow(true);
+      const initial = getInitialTransform();
+      translateY.setValue(initial.y);
+      translateX.setValue(initial.x);
+
+      Animated.parallel([
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration,
+          useNativeDriver: true,
+        }),
+        Animated.timing(backdropAnim, {
+          toValue: backdropOpacity,
+          duration,
+          useNativeDriver: true,
+        }),
+        Animated.timing(translateY, {
+          toValue: 0,
+          duration,
+          useNativeDriver: true,
+        }),
+        Animated.timing(translateX, {
+          toValue: 0,
+          duration,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    } else {
+      const initial = getInitialTransform();
+      Animated.parallel([
+        Animated.timing(opacity, {
+          toValue: 0,
+          duration,
+          useNativeDriver: true,
+        }),
+        Animated.timing(backdropAnim, {
+          toValue: 0,
+          duration,
+          useNativeDriver: true,
+        }),
+        Animated.timing(translateY, {
+          toValue: initial.y,
+          duration,
+          useNativeDriver: true,
+        }),
+        Animated.timing(translateX, {
+          toValue: initial.x,
+          duration,
+          useNativeDriver: true,
+        }),
+      ]).start(() => {
+        setShow(false);
+      });
+    }
+  }, [
+    visible,
+    duration,
+    getInitialTransform,
+    opacity,
+    backdropAnim,
+    backdropOpacity,
+    translateY,
+    translateX,
+  ]);
+
   // 动态样式
-  const popupStyle = {
+  const popupStyle: ViewStyle = {
     width:
-      width ||
-      (position === 'bottom' || position === 'top'
+      typeof width === 'number' || typeof width === 'string'
+        ? width
+        : position === 'bottom' || position === 'top'
         ? '100%'
-        : screenWidth * 0.88),
-    height: height,
+        : screenWidth * 0.88,
+    height:
+      typeof height === 'number' || typeof height === 'string'
+        ? height
+        : undefined,
     borderRadius: 16,
     backgroundColor: '#fff',
     overflow: 'hidden',
@@ -70,7 +161,15 @@ export const Popupcom: React.FC<PopupProps> = ({
       borderBottomLeftRadius: 0,
     }),
   };
-  const handleBackdropPress = () => {};
+
+  const handleBackdropPress = () => {
+    if (onBackdropPress) {
+      onBackdropPress();
+    } else {
+      onClose();
+    }
+  };
+
   if (!show) return null;
   return (
     <Modal
@@ -80,7 +179,7 @@ export const Popupcom: React.FC<PopupProps> = ({
       onRequestClose={onClose}
     >
       {/* 背景 */}
-      <Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]}>
+      <Animated.View style={[styles.backdrop, { opacity: backdropAnim }]}>
         <TouchableOpacity
           style={styles.backdropTouch}
           activeOpacity={1}
@@ -112,7 +211,21 @@ export const Popupcom: React.FC<PopupProps> = ({
           },
           style,
         ]}
-      ></Animated.View>
+      >
+        {/* 标题栏 */}
+        {(title || showCloseButton) && (
+          <View style={styles.header}>
+            <Text style={styles.title}>{title || ''}</Text>
+            {showCloseButton && (
+              <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
+                <Text style={styles.closeText}>×</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
+        {/* 内容区域 */}
+        <View style={styles.content}>{children}</View>
+      </Animated.View>
     </Modal>
   );
 };

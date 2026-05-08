@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { streamBailian } from '../../services/bailian';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import { Popupcom } from '../../components/Popup';
 import {
   Text,
   View,
@@ -21,6 +22,7 @@ const HomeScreen = () => {
   const [inputText, setInputValue] = useState('');
   const flatListRef =
     useRef<FlatList<{ id: string; text: string; isUser: boolean }>>(null);
+
   const handleSend = async () => {
     if (!inputText.trim()) return;
     const userText = inputText;
@@ -142,6 +144,7 @@ const HomeScreen = () => {
             </TouchableOpacity>
           )}
         </View>
+        {/* <Popupcom visible={visible} onClose={onClose} title={title} /> */}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
